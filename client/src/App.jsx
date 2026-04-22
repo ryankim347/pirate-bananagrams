@@ -122,9 +122,23 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1 onClick={handleLeaveRoom} style={{ cursor: 'pointer' }}>
-          🏴‍☠️ Pirate Bananagrams
-        </h1>
+        <h1>🏴‍☠️ Pirate Bananagrams</h1>
+        {gameState && (
+          <button
+            type="button"
+            className="leave-room-button"
+            onClick={() => {
+              if (
+                gameState.status !== 'playing' ||
+                window.confirm('Leave this game? Your progress will be lost.')
+              ) {
+                handleLeaveRoom();
+              }
+            }}
+          >
+            Leave room
+          </button>
+        )}
         {!connected && <div className="connection-status">Connecting...</div>}
       </header>
 

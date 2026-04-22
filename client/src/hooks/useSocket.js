@@ -1,7 +1,14 @@
 import { useEffect, useState, useCallback } from 'react';
 import { io } from 'socket.io-client';
 
-const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'https://pirate-bananagrams-production.up.railway.app';
+// In local dev, default to the server running on localhost:3001 instead of
+// the production Railway deployment, so `npm run dev` works without needing
+// a VITE_SERVER_URL override.
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  (import.meta.env.DEV
+    ? 'http://localhost:3001'
+    : 'https://pirate-bananagrams-production.up.railway.app');
 
 export function useSocket() {
   const [socket, setSocket] = useState(null);

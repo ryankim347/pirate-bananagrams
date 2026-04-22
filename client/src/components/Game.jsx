@@ -85,20 +85,35 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
       setGameState(prev => ({
         ...prev,
         players: prev.players.map(p => {
+          // Self-snatch: remove the old words AND add the new one in a
+          // single pass. (Previously only the snatcher branch ran, so the
+          // old words stuck around in the UI even though the server had
+          // removed them, desyncing client state.)
+          if (p.id === snatcherId && p.id === targetId) {
+            const updatedWords = [
+              ...p.words.filter(w => !oldWords.includes(w)),
+              newWord,
+            ];
+            return {
+              ...p,
+              words: updatedWords,
+              score: updatedWords.reduce((sum, w) => sum + w.length, 0),
+            };
+          }
           if (p.id === snatcherId) {
             const newWords = [...p.words, newWord];
-            return { 
-              ...p, 
-              words: newWords, 
-              score: newWords.reduce((sum, w) => sum + w.length, 0)
+            return {
+              ...p,
+              words: newWords,
+              score: newWords.reduce((sum, w) => sum + w.length, 0),
             };
           }
           if (p.id === targetId) {
             const updatedWords = p.words.filter(w => !oldWords.includes(w));
-            return { 
-              ...p, 
-              words: updatedWords, 
-              score: updatedWords.reduce((sum, w) => sum + w.length, 0)
+            return {
+              ...p,
+              words: updatedWords,
+              score: updatedWords.reduce((sum, w) => sum + w.length, 0),
             };
           }
           return p;

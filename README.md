@@ -16,7 +16,7 @@ Pirate Bananagrams (also known as "Snatch") is a fast-paced word game played wit
    - Take one or more words from any player (including yourself)
    - Add tiles from the table to create a new, longer word
    - The new word must have a different meaning (no simple variations like TONE → TONES)
-4. **Winning**: When all tiles are flipped and no more moves can be made, the player with the most tiles (letters) wins!
+4. **Winning**: When all tiles are flipped and no more moves can be made, the player with the most tiles (total letters across all their words) wins!
 
 ## Features
 
@@ -109,7 +109,7 @@ The client will run on `http://localhost:5173`
 
 4. **Win!**
    - The game ends when all tiles are flipped and no more moves are possible
-   - The player with the most words wins!
+   - The player with the most tiles (total letters across all their words) wins!
 
 ## Project Structure
 

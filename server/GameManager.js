@@ -59,21 +59,26 @@ class GameManager {
     
     // Check if player with same name already exists (reconnection case)
     const existingPlayer = Array.from(game.players.values()).find(p => p.name === playerName);
-    
+
     if (existingPlayer) {
-      // Player is reconnecting - remove old socket ID and add new one
+      // Player is reconnecting. Swap their socket ID in place so we preserve
+      // their words, score, host status AND their position in the turn
+      // order. (The previous implementation called removePlayer/addPlayer
+      // which dropped the player from `turnOrder` entirely, so after a
+      // reconnect they would never be dealt a flip turn again.)
       const oldSocketId = existingPlayer.id;
+      existingPlayer.id = socketId;
+
+      game.players.delete(oldSocketId);
+      game.players.set(socketId, existingPlayer);
+      game.turnOrder = game.turnOrder.map(id => (id === oldSocketId ? socketId : id));
+      if (game.currentTurn === oldSocketId) {
+        game.currentTurn = socketId;
+      }
+
       this.playerRooms.delete(oldSocketId);
-      game.removePlayer(oldSocketId);
-      
-      // Add with new socket ID but preserve their words/score
-      game.addPlayer(socketId, playerName, existingPlayer.isHost);
-      const reconnectedPlayer = game.players.get(socketId);
-      reconnectedPlayer.words = existingPlayer.words;
-      reconnectedPlayer.score = existingPlayer.score;
-      
       this.playerRooms.set(socketId, roomCode.toUpperCase());
-      
+
       console.log(`${playerName} reconnected to room ${roomCode}`);
       return { success: true, game, isReconnect: true };
     }
