@@ -1,11 +1,12 @@
 const Game = require('./Game');
+const DuelGame = require('./DuelGame');
 
 /**
  * GameManager manages multiple game rooms
  */
 class GameManager {
   constructor() {
-    this.games = new Map(); // roomCode -> Game
+    this.games = new Map(); // roomCode -> Game | DuelGame
     this.playerRooms = new Map(); // socketId -> roomCode
   }
 
@@ -29,17 +30,29 @@ class GameManager {
    * Create a new game room
    * @param {string} playerName - Name of the host player
    * @param {string} socketId - Socket ID of the host
-   * @param {boolean} reduceVowels - Whether to use reduced vowel distribution
+   * @param {Object} options
+   * @param {boolean} [options.reduceVowels] - Reduced vowel distribution (Snatch only)
+   * @param {string} [options.mode] - 'snatch' (default) or 'duel'
+   * @param {number} [options.targetBananas] - Banana cards needed to win a Duel match
    * @returns {Object} { roomCode, game }
    */
-  createRoom(playerName, socketId, reduceVowels = false) {
+  createRoom(playerName, socketId, options = {}) {
+    // Backwards compatibility: old signature passed reduceVowels as third arg.
+    const opts = typeof options === 'boolean' ? { reduceVowels: options } : (options || {});
+    const { reduceVowels = false, mode = 'snatch', targetBananas } = opts;
+
     const roomCode = this.generateRoomCode();
-    const game = new Game(roomCode, reduceVowels);
+    let game;
+    if (mode === 'duel') {
+      game = new DuelGame(roomCode, { targetBananas });
+    } else {
+      game = new Game(roomCode, reduceVowels);
+    }
     game.addPlayer(socketId, playerName, true); // true = host
-    
+
     this.games.set(roomCode, game);
     this.playerRooms.set(socketId, roomCode);
-    
+
     return { roomCode, game };
   }
 
@@ -66,11 +79,14 @@ class GameManager {
       this.playerRooms.delete(oldSocketId);
       game.removePlayer(oldSocketId);
       
-      // Add with new socket ID but preserve their words/score
+      // Add with new socket ID but preserve their existing state
       game.addPlayer(socketId, playerName, existingPlayer.isHost);
       const reconnectedPlayer = game.players.get(socketId);
-      reconnectedPlayer.words = existingPlayer.words;
-      reconnectedPlayer.score = existingPlayer.score;
+      if (existingPlayer.words !== undefined) reconnectedPlayer.words = existingPlayer.words;
+      if (existingPlayer.score !== undefined) reconnectedPlayer.score = existingPlayer.score;
+      if (existingPlayer.tiles !== undefined) reconnectedPlayer.tiles = existingPlayer.tiles;
+      if (existingPlayer.bananaCards !== undefined) reconnectedPlayer.bananaCards = existingPlayer.bananaCards;
+      if (existingPlayer.hasSubmitted !== undefined) reconnectedPlayer.hasSubmitted = existingPlayer.hasSubmitted;
       
       this.playerRooms.set(socketId, roomCode.toUpperCase());
       
@@ -81,8 +97,9 @@ class GameManager {
     if (game.status !== 'waiting') {
       return { success: false, error: 'Game already in progress' };
     }
-    
-    if (game.players.size >= 8) {
+
+    const maxPlayers = game.mode === 'duel' ? 2 : 8;
+    if (game.players.size >= maxPlayers) {
       return { success: false, error: 'Room is full' };
     }
     
@@ -149,6 +166,7 @@ class GameManager {
   getActiveGames() {
     return Array.from(this.games.entries()).map(([code, game]) => ({
       roomCode: code,
+      mode: game.mode || 'snatch',
       playerCount: game.players.size,
       status: game.status,
     }));
