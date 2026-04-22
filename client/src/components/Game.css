@@ -3,44 +3,52 @@
   margin: 0 auto;
 }
 
+/* .game-header uses the shared parchment background from App.css */
 .game-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem;
-  background: var(--bg-white);
-  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
   margin-bottom: 2rem;
-  border: 3px solid var(--border);
-  box-shadow: 0 4px 12px var(--shadow);
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .game-info h2 {
   margin: 0;
-  color: var(--text-dark);
-  font-size: 1.5rem;
+  color: var(--mahogany-dark);
+  font-family: 'Pirata One', 'IM Fell English SC', serif;
+  font-weight: 400;
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
 }
 
 .player-count {
-  color: var(--text-medium);
-  font-size: 0.875rem;
+  color: var(--ink-soft);
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
   margin-top: 0.25rem;
 }
 
 .notification {
   position: fixed;
-  top: 100px;
+  top: 110px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--bg-white);
-  color: var(--text-dark);
-  padding: 1rem 2rem;
-  border-radius: 12px;
-  border: 3px solid var(--primary);
-  box-shadow: 0 4px 12px var(--shadow);
+  padding: 0.9rem 1.75rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--parchment-soft) 0%, var(--parchment) 100%);
+  color: var(--mahogany-dark);
+  border: 2px solid var(--gold-dark);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4);
   z-index: 1000;
   animation: slideDown 0.3s ease-out, fadeOut 0.3s ease-out 2.7s forwards;
-  font-weight: 500;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
 }
 
 @keyframes fadeOut {
@@ -51,68 +59,79 @@
 }
 
 .waiting-room {
-  background: var(--bg-white);
-  border: 3px solid var(--border);
-  border-radius: 16px;
-  padding: 2rem;
+  padding: 2.25rem;
   text-align: center;
-  max-width: 600px;
+  max-width: 620px;
   margin: 2rem auto;
-  box-shadow: 0 4px 12px var(--shadow);
 }
 
 .waiting-room h3 {
-  color: var(--text-dark);
+  color: var(--mahogany-dark);
+  font-family: 'Pirata One', 'IM Fell English SC', serif;
+  font-weight: 400;
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
   margin-bottom: 1rem;
 }
 
 .waiting-room p {
-  color: var(--text-medium);
+  color: var(--ink-soft);
   margin-bottom: 0.5rem;
+  font-size: 1.05rem;
 }
 
 .min-players {
+  font-family: 'IM Fell English SC', serif;
   font-weight: 600;
-  color: var(--success);
-  margin: 1rem 0 2rem;
+  color: var(--emerald-dark);
+  letter-spacing: 0.05em;
+  margin: 1rem 0 1.75rem;
 }
 
 .player-list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  max-width: 400px;
+  max-width: 420px;
   margin: 0 auto;
 }
 
 .player-item {
-  background: var(--bg-cream);
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(154, 122, 34, 0.08) 100%);
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--text-dark);
-  border: 2px solid var(--border);
+  color: var(--ink);
+  border: 1px solid var(--parchment-edge);
+  font-family: 'IM Fell English SC', serif;
+  letter-spacing: 0.03em;
 }
 
 .host-badge,
 .you-badge {
-  padding: 0.25rem 0.5rem;
-  border-radius: 6px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-family: 'IM Fell English SC', serif;
   font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   margin-left: auto;
+  border: 1px solid transparent;
 }
 
 .host-badge {
-  background: var(--primary);
-  color: var(--text-dark);
+  background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+  color: var(--mahogany-dark);
+  border-color: var(--gold-dark);
 }
 
 .you-badge {
-  background: var(--success);
-  color: white;
+  background: linear-gradient(180deg, #3d8a72 0%, var(--emerald-dark) 100%);
+  color: var(--parchment-soft);
+  border-color: var(--emerald-dark);
 }
 
 .action-buttons {
@@ -128,12 +147,8 @@
 }
 
 .word-input-section {
-  background: var(--bg-white);
-  border: 3px solid var(--border);
-  border-radius: 16px;
   padding: 1.5rem;
   margin: 2rem 0;
-  box-shadow: 0 4px 12px var(--shadow);
 }
 
 .word-input-form {
@@ -152,66 +167,74 @@
 .word-input {
   flex: 1;
   min-width: 250px;
-  padding: 1rem 1.5rem;
-  font-size: 1.5rem;
-  font-weight: 700;
+  padding: 0.9rem 1.25rem;
+  font-family: 'IM Fell English SC', 'Courier New', serif;
+  font-size: 1.75rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 0.25em;
   text-align: center;
-  border: 3px solid var(--border);
-  border-radius: 12px;
-  background: white;
-  color: var(--text-dark);
-  transition: all 0.2s;
+  border: 2px solid var(--parchment-edge);
+  border-radius: 8px;
+  background: #fbf3db;
+  color: var(--mahogany-dark);
+  box-shadow: inset 0 2px 4px rgba(90, 46, 26, 0.15);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .word-input:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.2);
+  border-color: var(--gold-dark);
+  box-shadow:
+    inset 0 2px 4px rgba(90, 46, 26, 0.15),
+    0 0 0 3px rgba(212, 168, 58, 0.3);
 }
 
 .word-input:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
-  background: var(--bg-cream);
+  background: var(--parchment-dark);
 }
 
 .snatch-preview {
-  color: var(--warning);
+  color: var(--crimson-dark);
+  font-family: 'IM Fell English SC', serif;
   font-size: 1rem;
-  padding: 0.75rem;
-  background: rgba(255, 138, 101, 0.1);
-  border-radius: 8px;
+  letter-spacing: 0.04em;
+  padding: 0.7rem 1rem;
+  background: rgba(158, 27, 50, 0.1);
+  border-radius: 6px;
   text-align: center;
-  border: 2px solid rgba(255, 138, 101, 0.3);
+  border: 1px solid rgba(158, 27, 50, 0.35);
 }
 
 .word-hint {
-  color: var(--text-medium);
-  font-size: 0.875rem;
+  color: var(--ink-soft);
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
   text-align: center;
-  padding: 0.5rem;
-  background: var(--bg-cream);
-  border-radius: 8px;
-  font-family: monospace;
-  border: 2px solid var(--border);
-}
-
-.players-section h3 {
-  color: var(--text-dark);
-  margin-bottom: 1rem;
-  text-align: center;
+  padding: 0.5rem 0.75rem;
+  background: rgba(154, 122, 34, 0.1);
+  border-radius: 6px;
+  border: 1px solid rgba(154, 122, 34, 0.3);
 }
 
 .players-section {
-  margin-top: 2rem;
+  margin-top: 2.5rem;
 }
 
 .players-section h3 {
-  color: var(--text-light);
-  margin-bottom: 1rem;
+  color: var(--parchment-soft);
+  font-family: 'Pirata One', 'IM Fell English SC', serif;
+  font-weight: 400;
+  font-size: 1.75rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.25rem;
   text-align: center;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(212, 168, 58, 0.2);
 }
 
 .players-grid {
@@ -219,4 +242,3 @@
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1rem;
 }
-

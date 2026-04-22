@@ -1,28 +1,30 @@
 .flipped-tiles-section {
-  background: var(--bg-white);
-  border: 3px solid var(--border);
-  border-radius: 16px;
   padding: 1.5rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 4px 12px var(--shadow);
+  margin-bottom: 1.75rem;
 }
 
 .flipped-tiles-section h3 {
-  color: var(--text-dark);
+  color: var(--mahogany-dark);
+  font-family: 'Pirata One', 'IM Fell English SC', serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
   margin-bottom: 0.5rem;
   text-align: center;
 }
 
 .instructions {
-  color: var(--success);
+  color: var(--emerald-dark);
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
   text-align: center;
-  font-size: 0.875rem;
   margin-bottom: 1rem;
-  padding: 0.5rem;
-  background: rgba(124, 179, 66, 0.1);
-  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  background: rgba(47, 110, 90, 0.12);
+  border-radius: 6px;
   animation: pulse 2s infinite;
-  border: 2px solid rgba(124, 179, 66, 0.3);
+  border: 1px solid rgba(47, 110, 90, 0.35);
 }
 
 @keyframes pulse {
@@ -30,39 +32,53 @@
   50% { opacity: 0.7; }
 }
 
+/* The felt/leather play surface the flipped tiles rest on */
 .flipped-tiles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.6rem;
   justify-content: center;
-  min-height: 80px;
-  padding: 1rem;
-  background: var(--bg-cream);
-  border-radius: 12px;
-  border: 2px solid var(--border);
+  min-height: 90px;
+  padding: 1.1rem;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, #1c3d31 0%, #0f2a21 100%);
+  border: 2px solid var(--emerald-dark);
+  box-shadow:
+    inset 0 4px 12px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .no-tiles {
-  color: var(--text-light);
+  color: rgba(244, 228, 193, 0.55);
+  font-style: italic;
   text-align: center;
   width: 100%;
-  padding: 2rem;
+  padding: 1.5rem;
+  font-family: 'IM Fell English', 'Crimson Text', serif;
 }
 
+/* Wooden/ivory letter tile */
 .tile {
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 100%);
-  border: 3px solid #c4b5a0;
-  border-radius: 8px;
+  width: 54px;
+  height: 58px;
+  background:
+    linear-gradient(145deg, #fbf1d4 0%, #f1dca6 55%, #d6b676 100%);
+  border: 2px solid #8c6b1c;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-family: 'IM Fell English SC', 'Georgia', serif;
+  font-size: 1.75rem;
   font-weight: 700;
-  color: #1a1a1a;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-  animation: tileFlip 0.3s ease-out;
+  color: #2a1d10;
+  box-shadow:
+    0 3px 5px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 6px rgba(140, 107, 28, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: tileFlip 0.35s ease-out;
 }
 
 @keyframes tileFlip {
@@ -75,4 +91,3 @@
     opacity: 1;
   }
 }
-
