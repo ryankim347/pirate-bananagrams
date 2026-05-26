@@ -120,3 +120,71 @@
   width: 100%;
 }
 
+.timer-mode-section {
+  margin-top: 0.5rem;
+}
+
+.timer-label {
+  display: block;
+  color: var(--text-dark);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.timer-options {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.timer-btn {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-cream);
+  color: var(--text-medium);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.timer-btn:hover {
+  border-color: var(--primary);
+  background: rgba(255, 217, 61, 0.1);
+}
+
+.timer-btn.active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .lobby-card {
+  background: #1e1e2e;
+  border-color: #3a3a4a;
+}
+
+[data-theme="dark"] .lobby-card h2,
+[data-theme="dark"] .name-input-section label,
+[data-theme="dark"] .create-room-section h3,
+[data-theme="dark"] .join-room-section h3 {
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .lobby-description {
+  color: #aaa;
+}
+
+[data-theme="dark"] .timer-btn {
+  background: #2a2a3a;
+  border-color: #3a3a4a;
+  color: #ccc;
+}
+
+[data-theme="dark"] .timer-btn.active {
+  background: var(--primary);
+  color: var(--text-dark);
+}
+

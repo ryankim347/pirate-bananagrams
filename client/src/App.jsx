@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSocket } from './hooks/useSocket';
 import Lobby from './components/Lobby';
 import Game from './components/Game';
+import ThemeToggle from './components/ThemeToggle';
 import './App.css';
 
 const STORAGE_KEY = 'pirate-bananagrams-session';
@@ -84,8 +85,8 @@ function App() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [gameState]);
 
-  const handleCreateRoom = (playerName, reduceVowels) => {
-    emit('createRoom', { playerName, reduceVowels }, (response) => {
+  const handleCreateRoom = (playerName, reduceVowels, timerMode) => {
+    emit('createRoom', { playerName, reduceVowels, timerMode }, (response) => {
       if (response.success) {
         setPlayerId(response.playerId);
         setRoomCode(response.roomCode);
@@ -125,7 +126,10 @@ function App() {
         <h1 onClick={handleLeaveRoom} style={{ cursor: 'pointer' }}>
           🏴‍☠️ Pirate Bananagrams
         </h1>
-        {!connected && <div className="connection-status">Connecting...</div>}
+        <div className="header-controls">
+          <ThemeToggle />
+          {!connected && <div className="connection-status">Connecting...</div>}
+        </div>
       </header>
 
       <main className="app-main">

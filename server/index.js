@@ -30,9 +30,9 @@ io.on('connection', (socket) => {
   console.log(`Player connected: ${socket.id}`);
 
   // Create a new room
-  socket.on('createRoom', ({ playerName, reduceVowels = false }, callback) => {
+  socket.on('createRoom', ({ playerName, reduceVowels = false, timerMode = null }, callback) => {
     try {
-      const { roomCode, game } = gameManager.createRoom(playerName, socket.id, reduceVowels);
+      const { roomCode, game } = gameManager.createRoom(playerName, socket.id, reduceVowels, timerMode);
       socket.join(roomCode);
       
       console.log(`Room created: ${roomCode} by ${playerName}`);
@@ -280,6 +280,42 @@ io.on('connection', (socket) => {
       }
     } catch (error) {
       console.error('Error ending game:', error);
+      if (callback) {
+        callback({ success: false, error: error.message });
+      }
+    }
+  });
+
+  // In-game chat
+  socket.on('chatMessage', ({ message }, callback) => {
+    try {
+      const game = gameManager.getGameByPlayer(socket.id);
+      if (!game) {
+        if (callback) callback({ success: false, error: 'Game not found' });
+        return;
+      }
+
+      const player = game.players.get(socket.id);
+      if (!player) {
+        if (callback) callback({ success: false, error: 'Player not found' });
+        return;
+      }
+
+      const chatMsg = {
+        id: Date.now() + '-' + socket.id,
+        playerId: socket.id,
+        playerName: player.name,
+        message: message.slice(0, 200),
+        timestamp: Date.now(),
+      };
+
+      io.to(game.roomCode).emit('chatMessage', chatMsg);
+
+      if (callback) {
+        callback({ success: true });
+      }
+    } catch (error) {
+      console.error('Error sending chat:', error);
       if (callback) {
         callback({ success: false, error: error.message });
       }

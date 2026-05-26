@@ -79,3 +79,18 @@
   cursor: default;
 }
 
+[data-theme="dark"] .player-words {
+  background: #1e1e2e;
+  border-color: #3a3a4a;
+}
+
+[data-theme="dark"] .player-header h4 {
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .word-badge {
+  background: #2a2a3a;
+  border-color: #4a4a5a;
+  color: #e0e0e0;
+}
+
