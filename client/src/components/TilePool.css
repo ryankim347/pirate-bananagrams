@@ -1,73 +1,68 @@
 .tile-pool {
   background: var(--bg-white);
-  border: 3px solid var(--border);
-  border-radius: 16px;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 4px 12px var(--shadow);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem;
+  margin-bottom: 1rem;
 }
 
 .tile-pool-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .tiles-remaining {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .tile-stack {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 36px;
+  height: 36px;
 }
 
 .tile-stack-layer {
   position: absolute;
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 100%);
-  border: 3px solid #c4b5a0;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  width: 36px;
+  height: 36px;
+  background: var(--bg-cream);
+  border: 1px solid var(--border);
+  border-radius: 3px;
 }
 
 .tile-count {
   color: var(--text-dark);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .turn-indicator {
-  font-size: 1rem;
+  font-size: 0.875rem;
 }
 
 .your-turn {
-  color: var(--success);
-  font-weight: 700;
-  animation: pulse 2s infinite;
+  color: var(--primary);
+  font-weight: 600;
 }
 
 .waiting-turn {
-  color: var(--text-medium);
+  color: var(--text-light);
 }
 
 .btn-flip {
   width: 100%;
-  font-size: 1.125rem;
-  padding: 1rem;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
   background: var(--primary);
   color: white;
 }
 
 .btn-flip:hover:not(:disabled) {
   background: var(--primary-hover);
-  transform: scale(1.02);
 }
-
