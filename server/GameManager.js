@@ -32,9 +32,9 @@ class GameManager {
    * @param {boolean} reduceVowels - Whether to use reduced vowel distribution
    * @returns {Object} { roomCode, game }
    */
-  createRoom(playerName, socketId, reduceVowels = false) {
+  createRoom(playerName, socketId, reduceVowels = false, timerMode = null) {
     const roomCode = this.generateRoomCode();
-    const game = new Game(roomCode, reduceVowels);
+    const game = new Game(roomCode, reduceVowels, timerMode);
     game.addPlayer(socketId, playerName, true); // true = host
     
     this.games.set(roomCode, game);

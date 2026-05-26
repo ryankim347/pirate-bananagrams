@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import TilePool from './TilePool';
 import FlippedTiles from './FlippedTiles';
 import PlayerWords from './PlayerWords';
-import ClaimWordModal from './ClaimWordModal';
+import Chat from './Chat';
+import TurnTimer from './TurnTimer';
+import GameSummary from './GameSummary';
+import PirateAvatar from './PirateAvatar';
+import useSoundEffects from '../hooks/useSoundEffects';
 import './Game.css';
 
 function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, onLeaveRoom }) {
@@ -12,6 +16,14 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
   const [waitingForStart, setWaitingForStart] = useState(true);
   const [wordInput, setWordInput] = useState('');
   const [isValidating, setIsValidating] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showSummary, setShowSummary] = useState(false);
+
+  const sounds = useSoundEffects();
+
+  useEffect(() => {
+    sounds.setEnabled(soundEnabled);
+  }, [soundEnabled, sounds]);
 
   useEffect(() => {
     if (gameState.status === 'playing') {
@@ -34,7 +46,7 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
     }));
 
     // Player left
-    unsubscribers.push(on('playerLeft', ({ playerId: leftPlayerId, wasHost, newHost }) => {
+    unsubscribers.push(on('playerLeft', ({ playerId: leftPlayerId, newHost }) => {
       setGameState(prev => ({
         ...prev,
         players: prev.players.filter(p => p.id !== leftPlayerId).map(p => ({
@@ -48,7 +60,8 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
     unsubscribers.push(on('gameStarted', ({ gameState: newState }) => {
       setGameState(newState);
       setWaitingForStart(false);
-      showNotification('Game started! 🎮');
+      sounds.playGameStart();
+      showNotification('Game started!');
     }));
 
     // Tile flipped
@@ -58,7 +71,9 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
         flippedTiles,
         tilesRemaining,
         currentTurn,
+        turnStartTime: Date.now(),
       }));
+      sounds.playFlip();
       showNotification(`Tile flipped: ${tile}`, 1000);
     }));
 
@@ -77,7 +92,8 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
         ),
         flippedTiles,
       }));
-      showNotification(`${playerName} claimed: ${word} ✨`);
+      sounds.playClaim();
+      showNotification(`${playerName} claimed: ${word}`);
     }));
 
     // Word snatched
@@ -105,20 +121,21 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
         }),
         flippedTiles,
       }));
-      showNotification(`${snatcherName} stole: ${oldWords.join('+')} → ${newWord} 🏴‍☠️`);
+      sounds.playSnatch();
+      showNotification(`${snatcherName} stole: ${oldWords.join('+')} -> ${newWord}`);
     }));
 
     // Game ended
     unsubscribers.push(on('gameEnded', ({ finalScores }) => {
-      setGameState(prev => ({ ...prev, status: 'finished' }));
-      const winner = finalScores[0];
-      showNotification(`Game Over! Winner: ${winner.name} with ${winner.score} tiles! 🏆`, 5000);
+      setGameState(prev => ({ ...prev, status: 'finished', players: finalScores }));
+      setShowSummary(true);
+      sounds.playGameEnd();
     }));
 
     return () => {
       unsubscribers.forEach(unsub => unsub && unsub());
     };
-  }, [socket, on, setGameState]);
+  }, [socket, on, setGameState, sounds]);
 
   const showNotification = (message, duration = 3000) => {
     setNotification(message);
@@ -128,6 +145,7 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
   const handleStartGame = () => {
     emit('startGame', (response) => {
       if (!response.success) {
+        sounds.playError();
         showNotification(`Error: ${response.error}`);
       }
     });
@@ -136,12 +154,12 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
   const handleFlipTile = () => {
     emit('flipTile', (response) => {
       if (!response.success) {
+        sounds.playError();
         showNotification(`Error: ${response.error}`);
       }
     });
   };
 
-  // Helper function to check if tiles can spell a word
   const canSpellWord = (word, availableTiles) => {
     const wordLetters = word.toUpperCase().split('');
     const tilesCopy = [...availableTiles];
@@ -176,7 +194,6 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
     setIsValidating(true);
 
     if (selectedWords.length > 0) {
-      // Snatching mode
       const allOldTiles = selectedWords.join('').split('');
       const combinedTiles = [...allOldTiles, ...gameState.flippedTiles];
       const result = canSpellWord(word, combinedTiles);
@@ -187,19 +204,15 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
         return;
       }
 
-      // Calculate which tiles come from the table vs old words
       const wordLetters = word.split('');
       const oldTilesCopy = [...allOldTiles];
       const tableTiles = [];
       
-      // For each letter in the new word, take it from old words first, then table
       for (const letter of wordLetters) {
         const oldIndex = oldTilesCopy.indexOf(letter);
         if (oldIndex !== -1) {
-          // Letter is from the old word(s)
           oldTilesCopy.splice(oldIndex, 1);
         } else {
-          // Letter must come from table
           tableTiles.push(letter);
         }
       }
@@ -216,11 +229,11 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
           setSelectedWords([]);
           setSelectedWordPlayer(null);
         } else {
+          sounds.playError();
           showNotification(`Error: ${response.error}`);
         }
       });
     } else {
-      // Claiming mode - check if word can be spelled from table
       const result = canSpellWord(word, gameState.flippedTiles);
       
       if (!result.valid) {
@@ -234,6 +247,7 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
         if (response.success) {
           setWordInput('');
         } else {
+          sounds.playError();
           showNotification(`Error: ${response.error}`);
         }
       });
@@ -267,31 +281,77 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
   const isMyTurn = gameState.currentTurn === playerId;
   const canFlip = gameState.status === 'playing' && isMyTurn && gameState.tilesRemaining > 0;
 
+  if (showSummary && gameState.status === 'finished') {
+    return (
+      <div className="game">
+        <GameSummary players={gameState.players} playerId={playerId} />
+        <div className="summary-actions">
+          <button className="btn btn-primary" onClick={onLeaveRoom}>
+            Back to Lobby
+          </button>
+          <button className="btn btn-secondary" onClick={() => setShowSummary(false)}>
+            View Board
+          </button>
+        </div>
+        <Chat emit={emit} on={on} playerId={playerId} />
+      </div>
+    );
+  }
+
   return (
     <div className="game">
       <div className="game-header">
         <div className="game-info">
           <h2>Room: {roomCode}</h2>
-          <div className="player-count">
-            {gameState.players.length} player{gameState.players.length !== 1 ? 's' : ''}
+          <div className="game-meta">
+            <span className="player-count">
+              {gameState.players.length} player{gameState.players.length !== 1 ? 's' : ''}
+            </span>
+            {gameState.timerMode && (
+              <span className="timer-mode-badge">
+                {gameState.timerMode === 'blitz' ? 'Blitz' : 'Speed'}
+              </span>
+            )}
           </div>
         </div>
-        {waitingForStart && isHost && gameState.players.length >= 2 && (
-          <button className="btn btn-primary" onClick={handleStartGame}>
-            Start Game
+        <div className="game-header-controls">
+          <button
+            className={`sound-toggle ${!soundEnabled ? 'muted' : ''}`}
+            onClick={() => setSoundEnabled(!soundEnabled)}
+            title={soundEnabled ? 'Mute sounds' : 'Unmute sounds'}
+          >
+            {soundEnabled ? '🔊' : '🔇'}
           </button>
-        )}
-        {gameState.status === 'finished' && (
-          <button className="btn btn-secondary" onClick={onLeaveRoom}>
-            Leave Room
-          </button>
-        )}
+          {waitingForStart && isHost && gameState.players.length >= 2 && (
+            <button className="btn btn-primary" onClick={handleStartGame}>
+              Start Game
+            </button>
+          )}
+          {gameState.status === 'finished' && (
+            <>
+              <button className="btn btn-primary" onClick={() => setShowSummary(true)}>
+                View Results
+              </button>
+              <button className="btn btn-secondary" onClick={onLeaveRoom}>
+                Leave Room
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {notification && (
         <div className="notification">
           {notification}
         </div>
+      )}
+
+      {gameState.turnTimeLimit && gameState.status === 'playing' && (
+        <TurnTimer
+          turnTimeLimit={gameState.turnTimeLimit}
+          turnStartTime={gameState.turnStartTime}
+          isMyTurn={isMyTurn}
+        />
       )}
 
       {waitingForStart && (
@@ -302,9 +362,10 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
             {gameState.players.length < 2 ? 'Need at least 2 players to start' : 'Ready to start!'}
           </p>
           <div className="player-list">
-            {gameState.players.map(player => (
+            {gameState.players.map((player, index) => (
               <div key={player.id} className="player-item">
-                {player.name}
+                <PirateAvatar playerIndex={index} size="small" />
+                <span>{player.name}</span>
                 {player.isHost && <span className="host-badge">Host</span>}
                 {player.id === playerId && <span className="you-badge">You</span>}
               </div>
@@ -345,7 +406,7 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
                   className={`btn ${selectedWords.length > 0 ? 'btn-warning' : 'btn-success'}`}
                   disabled={!wordInput.trim() || gameState.status !== 'playing' || isValidating}
                 >
-                  {isValidating ? '⏳' : selectedWords.length > 0 ? '🏴‍☠️ Steal!' : '✨ Claim'}
+                  {isValidating ? '...' : selectedWords.length > 0 ? 'Steal!' : 'Claim'}
                 </button>
                 {selectedWords.length > 0 && (
                   <button
@@ -359,7 +420,7 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
               </div>
               {selectedWords.length > 0 && (
                 <div className="snatch-preview">
-                  <strong>Stealing:</strong> {selectedWords.join(' + ')} → ?
+                  <strong>Stealing:</strong> {selectedWords.join(' + ')} &rarr; ?
                 </div>
               )}
               <div className="word-hint">
@@ -375,10 +436,11 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
           <div className="players-section">
             <h3>Players & Words</h3>
             <div className="players-grid">
-              {gameState.players.map(player => (
+              {gameState.players.map((player, index) => (
                 <PlayerWords
                   key={player.id}
                   player={player}
+                  playerIndex={index}
                   isCurrentPlayer={player.id === playerId}
                   selectedWords={selectedWordPlayer === player.id ? selectedWords : []}
                   onWordClick={(word) => handleWordClick(word, player.id)}
@@ -389,9 +451,10 @@ function Game({ socket, emit, on, gameState, setGameState, playerId, roomCode, o
           </div>
         </>
       )}
+
+      <Chat emit={emit} on={on} playerId={playerId} />
     </div>
   );
 }
 
 export default Game;
-

@@ -227,3 +227,46 @@ input[type="text"]:disabled {
   cursor: not-allowed;
   background: var(--bg-cream);
 }
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Dark Mode Styles */
+[data-theme="dark"] {
+  --bg-light: #121220;
+  --bg-cream: #1a1a2e;
+  --bg-white: #16162a;
+  --text-dark: #e8e8f0;
+  --text-medium: #b0b0c0;
+  --text-light: #7a7a90;
+  --border: #3a3a4a;
+  --border-dark: #4a4a5a;
+  --shadow: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] body {
+  background: linear-gradient(135deg, #121220 0%, #1a1a2e 100%);
+}
+
+[data-theme="dark"] .app-header {
+  background: #16162a;
+  border-bottom-color: #3a3a4a;
+}
+
+[data-theme="dark"] .error-banner {
+  background: #c62828;
+}
+
+[data-theme="dark"] input[type="text"] {
+  background: #1e1e2e;
+  border-color: #3a3a4a;
+  color: #e8e8f0;
+}
+
+[data-theme="dark"] input[type="text"]:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.15);
+}

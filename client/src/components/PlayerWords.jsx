@@ -1,9 +1,11 @@
+import PirateAvatar from './PirateAvatar';
 import './PlayerWords.css';
 
-function PlayerWords({ player, isCurrentPlayer, selectedWords, onWordClick, canSelect }) {
+function PlayerWords({ player, playerIndex, isCurrentPlayer, selectedWords, onWordClick, canSelect }) {
   return (
     <div className={`player-words ${isCurrentPlayer ? 'current-player' : ''}`}>
       <div className="player-header">
+        <PirateAvatar playerIndex={playerIndex} size="small" />
         <h4>{player.name}</h4>
         {isCurrentPlayer && <span className="you-badge">You</span>}
         {player.isHost && <span className="host-badge">Host</span>}

@@ -1,0 +1,27 @@
+.theme-toggle {
+  background: none;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--bg-cream);
+  transform: rotate(20deg) scale(1.1);
+  border-color: var(--primary);
+}
+
+[data-theme="dark"] .theme-toggle {
+  border-color: #4a4a5a;
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+  background: #2a2a3a;
+}

@@ -5,9 +5,10 @@ const WordValidator = require('./WordValidator');
  * Game class represents a single game instance
  */
 class Game {
-  constructor(roomCode, reduceVowels = false) {
+  constructor(roomCode, reduceVowels = false, timerMode = null) {
     this.roomCode = roomCode;
     this.reduceVowels = reduceVowels;
+    this.timerMode = timerMode; // null, 'speed' (30s turns), 'blitz' (15s turns)
     this.status = 'waiting'; // waiting, playing, finished
     this.players = new Map(); // socketId -> player object
     this.tilePool = []; // Unflipped tiles
@@ -16,6 +17,9 @@ class Game {
     this.turnOrder = []; // Array of socketIds
     this.wordValidator = new WordValidator();
     this.createdAt = Date.now();
+    this.turnStartTime = null;
+    this.turnTimeLimit = timerMode === 'blitz' ? 15000 : timerMode === 'speed' ? 30000 : null;
+    this.gameStats = { totalWordsClamed: 0, totalSnatches: 0, longestWord: '' };
   }
 
   /**
@@ -98,6 +102,9 @@ class Game {
     // Advance to next player's turn
     this.advanceTurn();
 
+    // Track turn start time for timer mode
+    this.turnStartTime = Date.now();
+
     return { success: true, tile };
   }
 
@@ -162,6 +169,12 @@ class Game {
     // Add word to player
     player.words.push(normalizedWord);
     player.score = player.words.reduce((sum, word) => sum + word.length, 0);
+
+    // Track stats
+    this.gameStats.totalWordsClamed++;
+    if (normalizedWord.length > this.gameStats.longestWord.length) {
+      this.gameStats.longestWord = normalizedWord;
+    }
 
     return { success: true };
   }
@@ -238,6 +251,11 @@ class Game {
     }
 
     // Execute the snatch
+    this.gameStats.totalSnatches++;
+    if (normalizedNewWord.length > this.gameStats.longestWord.length) {
+      this.gameStats.longestWord = normalizedNewWord;
+    }
+
     // Remove old words from target (this happens even if stealing from self)
     for (const oldWord of normalizedOldWords) {
       const index = target.words.indexOf(oldWord);
@@ -403,6 +421,10 @@ class Game {
       tilesRemaining: this.tilePool.length,
       currentTurn: this.currentTurn,
       turnOrder: this.turnOrder,
+      timerMode: this.timerMode,
+      turnTimeLimit: this.turnTimeLimit,
+      turnStartTime: this.turnStartTime,
+      gameStats: this.gameStats,
     };
   }
 }

@@ -5,12 +5,13 @@ function Lobby({ onCreateRoom, onJoinRoom, connected }) {
   const [playerName, setPlayerName] = useState('');
   const [roomCode, setRoomCode] = useState('');
   const [reduceVowels, setReduceVowels] = useState(false);
+  const [timerMode, setTimerMode] = useState(null);
   const [isJoining, setIsJoining] = useState(false);
 
   const handleCreateRoom = (e) => {
     e.preventDefault();
     if (playerName.trim() && connected) {
-      onCreateRoom(playerName.trim(), reduceVowels);
+      onCreateRoom(playerName.trim(), reduceVowels, timerMode);
     }
   };
 
@@ -56,6 +57,32 @@ function Lobby({ onCreateRoom, onJoinRoom, connected }) {
                   />
                   <span>Reduce vowels (recommended)</span>
                 </label>
+              </div>
+              <div className="timer-mode-section">
+                <label className="timer-label">Timer Mode:</label>
+                <div className="timer-options">
+                  <button
+                    type="button"
+                    className={`timer-btn ${timerMode === null ? 'active' : ''}`}
+                    onClick={() => setTimerMode(null)}
+                  >
+                    None
+                  </button>
+                  <button
+                    type="button"
+                    className={`timer-btn ${timerMode === 'speed' ? 'active' : ''}`}
+                    onClick={() => setTimerMode('speed')}
+                  >
+                    Speed (30s)
+                  </button>
+                  <button
+                    type="button"
+                    className={`timer-btn ${timerMode === 'blitz' ? 'active' : ''}`}
+                    onClick={() => setTimerMode('blitz')}
+                  >
+                    Blitz (15s)
+                  </button>
+                </div>
               </div>
               <button
                 type="submit"
