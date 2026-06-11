@@ -6,6 +6,8 @@ A real-time multiplayer word game where players compete to claim and snatch word
 
 Pirate Bananagrams (also known as "Snatch") is a fast-paced word game played with Bananagrams-style letter tiles. Players take turns flipping tiles and can claim words at any time during the game. The exciting twist? You can "snatch" other players' words by combining them with additional tiles to create new words!
 
+The app also supports a **Bananagrams Duel** mode: a head-to-head 2-player variant where both players simultaneously build their own crossword grid from 12 random tiles and race to submit a valid grid. First to the chosen number of banana cards wins the match.
+
 ### Game Rules
 
 1. **Tile Flipping**: Players take turns flipping tiles from the pool into a shared play area
@@ -17,6 +19,15 @@ Pirate Bananagrams (also known as "Snatch") is a fast-paced word game played wit
    - Add tiles from the table to create a new, longer word
    - The new word must have a different meaning (no simple variations like TONE → TONES)
 4. **Winning**: When all tiles are flipped and no more moves can be made, the player with the most tiles (letters) wins!
+
+### Bananagrams Duel Rules
+
+1. **Mode Select**: When creating a room, choose "⚔️ Bananagrams Duel" (2 players only) and pick how many banana cards are needed to win the match (default 10).
+2. **Each Round**: Every player gets 12 random letter tiles. Both players simultaneously build their own crossword grid using all 12 letters.
+3. **Submit**: Click-place tiles on the board (or type letters directly). All connected runs of 2+ letters must be valid dictionary words. The first player to submit a valid grid wins a 🍌 banana card.
+4. **Win the match**: Keep playing rounds until someone reaches the banana-card target.
+
+Based on the rules described in the [Bananagrams Duel review](https://www.theboardgamefamily.com/2021/06/bananagrams-duel-word-game-review/).
 
 ## Features
 

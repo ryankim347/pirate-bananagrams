@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSocket } from './hooks/useSocket';
 import Lobby from './components/Lobby';
 import Game from './components/Game';
+import DuelGame from './components/DuelGame';
 import './App.css';
 
 const STORAGE_KEY = 'pirate-bananagrams-session';
@@ -84,8 +85,10 @@ function App() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [gameState]);
 
-  const handleCreateRoom = (playerName, reduceVowels) => {
-    emit('createRoom', { playerName, reduceVowels }, (response) => {
+  const handleCreateRoom = (playerName, options = {}) => {
+    // Backwards-compat: if called with a boolean as second arg, treat it as reduceVowels.
+    const opts = typeof options === 'boolean' ? { reduceVowels: options } : options;
+    emit('createRoom', { playerName, ...opts }, (response) => {
       if (response.success) {
         setPlayerId(response.playerId);
         setRoomCode(response.roomCode);
@@ -147,6 +150,17 @@ function App() {
             onCreateRoom={handleCreateRoom}
             onJoinRoom={handleJoinRoom}
             connected={connected}
+          />
+        ) : gameState.mode === 'duel' ? (
+          <DuelGame
+            socket={socket}
+            emit={emit}
+            on={on}
+            gameState={gameState}
+            setGameState={setGameState}
+            playerId={playerId}
+            roomCode={roomCode}
+            onLeaveRoom={handleLeaveRoom}
           />
         ) : (
           <Game

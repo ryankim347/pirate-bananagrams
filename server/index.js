@@ -20,6 +20,49 @@ const io = new Server(server, {
 const gameManager = new GameManager();
 const PORT = process.env.PORT || 3001;
 
+/**
+ * Return a state snapshot where only `viewerId` can see their own tiles.
+ * Used for duel mode to keep the opponent's letters hidden.
+ */
+function getStateForPlayer(game, viewerId) {
+  const state = game.getState();
+  if (game.mode !== 'duel') return state;
+  return {
+    ...state,
+    players: state.players.map((p) => (p.id === viewerId ? p : { ...p, tiles: [] })),
+  };
+}
+
+/**
+ * Emit a per-player duel state so each player only sees their own tiles.
+ * Also emits a "public" state (no tile arrays) to the room for spectator-like
+ * updates (banana cards, status, etc.).
+ */
+function emitDuelState(io, game) {
+  const fullState = game.getState();
+
+  // Public state: strip every player's tiles.
+  const publicState = {
+    ...fullState,
+    players: fullState.players.map((p) => ({ ...p, tiles: [] })),
+  };
+
+  for (const [socketId] of game.players) {
+    const personalState = {
+      ...fullState,
+      players: fullState.players.map((p) =>
+        p.id === socketId ? p : { ...p, tiles: [] }
+      ),
+    };
+    io.to(socketId).emit('duelState', { gameState: personalState });
+  }
+
+  // Anyone else in the room (shouldn't happen for duel, but just in case).
+  io.to(game.roomCode).except(Array.from(game.players.keys())).emit('duelState', {
+    gameState: publicState,
+  });
+}
+
 // Basic health check endpoint
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', games: gameManager.getActiveGames() });
@@ -30,19 +73,23 @@ io.on('connection', (socket) => {
   console.log(`Player connected: ${socket.id}`);
 
   // Create a new room
-  socket.on('createRoom', ({ playerName, reduceVowels = false }, callback) => {
+  socket.on('createRoom', ({ playerName, reduceVowels = false, mode = 'snatch', targetBananas } = {}, callback) => {
     try {
-      const { roomCode, game } = gameManager.createRoom(playerName, socket.id, reduceVowels);
+      const { roomCode, game } = gameManager.createRoom(playerName, socket.id, {
+        reduceVowels,
+        mode,
+        targetBananas,
+      });
       socket.join(roomCode);
-      
-      console.log(`Room created: ${roomCode} by ${playerName}`);
+
+      console.log(`Room created: ${roomCode} by ${playerName} (mode: ${mode})`);
       
       if (callback) {
         callback({
           success: true,
           roomCode,
           playerId: socket.id,
-          gameState: game.getState(),
+          gameState: getStateForPlayer(game, socket.id),
         });
       }
     } catch (error) {
@@ -68,25 +115,21 @@ io.on('connection', (socket) => {
       const { game, isReconnect } = result;
       socket.join(roomCode.toUpperCase());
       
+      // Other players should never receive this player's private tiles.
+      const publicPlayer = { ...game.players.get(socket.id), tiles: [] };
       if (isReconnect) {
         console.log(`${playerName} reconnected to room: ${roomCode}`);
-        // Notify others of reconnection
-        socket.to(roomCode.toUpperCase()).emit('playerReconnected', {
-          player: game.players.get(socket.id),
-        });
+        socket.to(roomCode.toUpperCase()).emit('playerReconnected', { player: publicPlayer });
       } else {
         console.log(`${playerName} joined room: ${roomCode}`);
-        // Notify existing players of new player
-        socket.to(roomCode.toUpperCase()).emit('playerJoined', {
-          player: game.players.get(socket.id),
-        });
+        socket.to(roomCode.toUpperCase()).emit('playerJoined', { player: publicPlayer });
       }
       
       if (callback) {
         callback({
           success: true,
           playerId: socket.id,
-          gameState: game.getState(),
+          gameState: getStateForPlayer(game, socket.id),
         });
       }
     } catch (error) {
@@ -112,18 +155,28 @@ io.on('connection', (socket) => {
         return;
       }
 
-      if (game.players.size < 2) {
+      if (game.mode === 'duel') {
+        if (game.players.size !== 2) {
+          if (callback) callback({ success: false, error: 'Duel requires exactly 2 players' });
+          return;
+        }
+      } else if (game.players.size < 2) {
         if (callback) callback({ success: false, error: 'Need at least 2 players' });
         return;
       }
 
       game.startGame();
-      
-      console.log(`Game started in room: ${game.roomCode}`);
-      
-      io.to(game.roomCode).emit('gameStarted', {
-        gameState: game.getState(),
-      });
+
+      console.log(`Game started in room: ${game.roomCode} (mode: ${game.mode || 'snatch'})`);
+
+      // Each player receives their own view (so their tiles are private in duel mode).
+      if (game.mode === 'duel') {
+        emitDuelState(io, game);
+      } else {
+        io.to(game.roomCode).emit('gameStarted', {
+          gameState: game.getState(),
+        });
+      }
       
       if (callback) {
         callback({ success: true });
@@ -283,6 +336,102 @@ io.on('connection', (socket) => {
       if (callback) {
         callback({ success: false, error: error.message });
       }
+    }
+  });
+
+  // Duel: submit a completed crossword grid
+  socket.on('submitGrid', ({ grid } = {}, callback) => {
+    try {
+      const game = gameManager.getGameByPlayer(socket.id);
+      if (!game) {
+        if (callback) callback({ success: false, error: 'Game not found' });
+        return;
+      }
+      if (game.mode !== 'duel') {
+        if (callback) callback({ success: false, error: 'Not a duel game' });
+        return;
+      }
+
+      const result = game.submitGrid(socket.id, grid);
+      if (!result.success) {
+        if (callback) callback({ success: false, error: result.error });
+        return;
+      }
+
+      const player = game.players.get(socket.id);
+      console.log(
+        `Duel round ${game.roundNumber} in ${game.roomCode} won by ${player.name}` +
+          ` (${result.words.length} words)`
+      );
+
+      // Broadcast the round/game result with the winning grid to everyone.
+      io.to(game.roomCode).emit('duelRoundWon', {
+        winnerId: socket.id,
+        winnerName: player.name,
+        words: result.words,
+        grid: result.grid,
+        roundNumber: game.roundNumber,
+        isMatchOver: game.status === 'finished',
+        matchWinnerId: game.winnerId,
+        players: Array.from(game.players.values()).map((p) => ({
+          id: p.id,
+          name: p.name,
+          bananaCards: p.bananaCards,
+        })),
+      });
+
+      emitDuelState(io, game);
+
+      if (callback) callback({ success: true, words: result.words });
+    } catch (error) {
+      console.error('Error submitting grid:', error);
+      if (callback) callback({ success: false, error: error.message });
+    }
+  });
+
+  // Duel: start the next round (host only)
+  socket.on('startDuelRound', (callback) => {
+    try {
+      const game = gameManager.getGameByPlayer(socket.id);
+      if (!game) {
+        if (callback) callback({ success: false, error: 'Game not found' });
+        return;
+      }
+      if (game.mode !== 'duel') {
+        if (callback) callback({ success: false, error: 'Not a duel game' });
+        return;
+      }
+      const player = game.players.get(socket.id);
+      if (!player?.isHost) {
+        if (callback) callback({ success: false, error: 'Only host can start a round' });
+        return;
+      }
+      if (game.status === 'finished') {
+        if (callback) callback({ success: false, error: 'Match is already over' });
+        return;
+      }
+      if (game.status === 'playing') {
+        if (callback) callback({ success: false, error: 'Round already in progress' });
+        return;
+      }
+      if (game.players.size !== 2) {
+        if (callback) callback({ success: false, error: 'Duel requires exactly 2 players' });
+        return;
+      }
+
+      const result = game.startNewRound();
+      if (!result.success) {
+        if (callback) callback({ success: false, error: result.error });
+        return;
+      }
+
+      console.log(`Duel round ${game.roundNumber} started in ${game.roomCode}`);
+      emitDuelState(io, game);
+
+      if (callback) callback({ success: true });
+    } catch (error) {
+      console.error('Error starting duel round:', error);
+      if (callback) callback({ success: false, error: error.message });
     }
   });
 
