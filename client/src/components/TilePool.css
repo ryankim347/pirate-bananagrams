@@ -1,17 +1,13 @@
 .tile-pool {
-  background: var(--bg-white);
-  border: 3px solid var(--border);
-  border-radius: 16px;
   padding: 1.5rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 4px 12px var(--shadow);
+  margin-bottom: 1.75rem;
 }
 
 .tile-pool-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
   flex-wrap: wrap;
   gap: 1rem;
 }
@@ -24,50 +20,55 @@
 
 .tile-stack {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 54px;
+  height: 54px;
 }
 
+/* Wooden-looking stacked tile for the pool indicator */
 .tile-stack-layer {
   position: absolute;
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 100%);
-  border: 3px solid #c4b5a0;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  width: 54px;
+  height: 54px;
+  background:
+    linear-gradient(145deg, #f6e7c3 0%, #e6d09b 55%, #c9ae70 100%);
+  border: 2px solid var(--parchment-edge);
+  border-radius: 6px;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .tile-count {
-  color: var(--text-dark);
-  font-size: 1.25rem;
+  font-family: 'IM Fell English SC', serif;
+  color: var(--mahogany-dark);
+  font-size: 1.2rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .turn-indicator {
-  font-size: 1rem;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
 }
 
 .your-turn {
-  color: var(--success);
+  color: var(--emerald-dark);
   font-weight: 700;
   animation: pulse 2s infinite;
 }
 
 .waiting-turn {
-  color: var(--text-medium);
+  color: var(--ink-soft);
+  font-style: italic;
 }
 
 .btn-flip {
   width: 100%;
-  font-size: 1.125rem;
+  font-size: 1.15rem;
   padding: 1rem;
-  background: var(--primary);
-  color: white;
 }
 
 .btn-flip:hover:not(:disabled) {
-  background: var(--primary-hover);
-  transform: scale(1.02);
+  transform: translateY(-2px) scale(1.01);
 }
-

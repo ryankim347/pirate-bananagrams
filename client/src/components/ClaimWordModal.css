@@ -1,10 +1,7 @@
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.75);
+  inset: 0;
+  background: rgba(5, 14, 22, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,15 +14,12 @@
   to { opacity: 1; }
 }
 
+/* Background/border/shadow come from shared parchment in App.css */
 .modal-content {
-  background: var(--bg-white);
-  border: 3px solid var(--border);
-  border-radius: 16px;
-  max-width: 500px;
+  max-width: 540px;
   width: 90%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(92, 78, 55, 0.3);
   animation: slideUp 0.3s ease-out;
 }
 
@@ -44,29 +38,32 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem;
-  border-bottom: 2px solid var(--border);
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--parchment-edge);
 }
 
 .modal-header h3 {
-  color: var(--text-dark);
+  color: var(--mahogany-dark);
+  font-family: 'Pirata One', 'IM Fell English SC', serif;
+  font-weight: 400;
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
   margin: 0;
-  font-size: 1.5rem;
 }
 
 .close-button {
   background: none;
   border: none;
-  color: var(--text-medium);
+  color: var(--ink-soft);
   font-size: 2rem;
-  cursor: pointer;
-  padding: 0;
   line-height: 1;
-  transition: color 0.2s;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  transition: color 0.15s;
 }
 
 .close-button:hover {
-  color: var(--text-dark);
+  color: var(--crimson-dark);
 }
 
 .modal-body {
@@ -76,13 +73,15 @@
 .snatch-info,
 .tiles-info,
 .all-tiles-info {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .label {
-  color: var(--text-dark);
-  font-size: 0.875rem;
+  color: var(--mahogany-dark);
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.95rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
   margin-bottom: 0.5rem;
 }
 
@@ -93,11 +92,19 @@
 }
 
 .snatched-words .word-badge {
-  background: var(--warning);
-  color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
+  background: linear-gradient(180deg, #c23149 0%, var(--crimson) 55%, var(--crimson-dark) 100%);
+  color: var(--parchment-soft);
+  border: 1px solid var(--crimson-dark);
+  padding: 0.45rem 0.9rem;
+  border-radius: 4px;
+  font-family: 'IM Fell English SC', serif;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .selected-tiles,
@@ -108,31 +115,40 @@
 }
 
 .selected-tiles .tile {
-  width: 45px;
-  height: 45px;
-  background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 100%);
-  border: 3px solid #c4b5a0;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #1a1a1a;
-}
-
-.tile-small {
-  width: 35px;
-  height: 35px;
-  background: var(--bg-cream);
-  border: 2px solid var(--border);
+  width: 46px;
+  height: 50px;
+  background: linear-gradient(145deg, #fbf1d4 0%, #f1dca6 55%, #d6b676 100%);
+  border: 2px solid #8c6b1c;
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #2a1d10;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(140, 107, 28, 0.3);
+}
+
+.tile-small {
+  width: 34px;
+  height: 38px;
+  background: linear-gradient(145deg, #fbf1d4 0%, #e8d5a8 100%);
+  border: 1px solid var(--parchment-edge);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IM Fell English SC', serif;
   font-size: 1rem;
   font-weight: 700;
-  color: var(--text-dark);
+  color: var(--mahogany-dark);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .modal-body form {
@@ -148,29 +164,32 @@
 }
 
 .modal-body .input-group label {
-  color: var(--text-dark);
-  font-weight: 500;
+  color: var(--mahogany-dark);
+  font-family: 'IM Fell English SC', serif;
+  letter-spacing: 0.04em;
 }
 
 .modal-body .input-group input {
   width: 100%;
-  padding: 0.875rem;
-  font-size: 1.125rem;
+  padding: 0.85rem;
+  font-family: 'IM Fell English SC', 'Georgia', serif;
+  font-size: 1.25rem;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.2em;
   font-weight: 600;
-  background: white;
-  color: var(--text-dark);
-  border: 3px solid var(--border);
+  background: #fbf3db;
+  color: var(--mahogany-dark);
+  border: 2px solid var(--parchment-edge);
+  box-shadow: inset 0 2px 4px rgba(90, 46, 26, 0.15);
 }
 
 .modal-actions {
   display: flex;
   gap: 1rem;
   justify-content: flex-end;
+  margin-top: 0.5rem;
 }
 
 .modal-actions .btn {
   min-width: 120px;
 }
-

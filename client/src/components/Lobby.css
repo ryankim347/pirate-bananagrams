@@ -2,41 +2,47 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: calc(100vh - 200px);
+  min-height: calc(100vh - 220px);
 }
 
+/* Background/border/shadow come from the shared .parchment treatment in App.css */
 .lobby-card {
-  background: var(--bg-white);
-  border: 3px solid var(--border);
-  border-radius: 16px;
-  padding: 2rem;
-  max-width: 500px;
+  padding: 2.5rem 2.25rem;
+  max-width: 520px;
   width: 100%;
-  box-shadow: 0 8px 24px var(--shadow);
 }
 
 .lobby-card h2 {
-  color: var(--text-dark);
+  font-family: 'Pirata One', 'IM Fell English SC', serif;
+  font-weight: 400;
+  color: var(--mahogany-dark);
   margin-bottom: 0.5rem;
   text-align: center;
+  font-size: 2.25rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .lobby-description {
-  color: var(--text-medium);
+  color: var(--ink-soft);
   text-align: center;
   margin-bottom: 2rem;
   line-height: 1.5;
+  font-style: italic;
+  font-size: 1.05rem;
 }
 
 .name-input-section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 }
 
 .name-input-section label {
   display: block;
   margin-bottom: 0.5rem;
-  color: var(--text-dark);
-  font-weight: 500;
+  color: var(--mahogany-dark);
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
 }
 
 .name-input-section input {
@@ -52,9 +58,13 @@
 
 .create-room-section h3,
 .join-room-section h3 {
-  color: var(--text-dark);
-  margin-bottom: 0.5rem;
-  font-size: 1.25rem;
+  color: var(--mahogany-dark);
+  font-family: 'IM Fell English SC', serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+  margin-bottom: 0.25rem;
 }
 
 .create-room-section form,
@@ -73,15 +83,17 @@
 .checkbox-group label {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--text-medium);
+  gap: 0.6rem;
+  color: var(--ink-soft);
   cursor: pointer;
+  font-size: 1rem;
 }
 
 .checkbox-group input[type="checkbox"] {
   width: 18px;
   height: 18px;
   cursor: pointer;
+  accent-color: var(--gold-dark);
 }
 
 .checkbox-group input[type="checkbox"]:disabled {
@@ -95,16 +107,30 @@
 }
 
 .input-group label {
-  color: var(--text-dark);
-  font-weight: 500;
+  color: var(--mahogany-dark);
+  font-family: 'IM Fell English SC', serif;
+  letter-spacing: 0.05em;
+}
+
+#roomCode {
+  font-family: 'IM Fell English SC', 'Courier New', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 .divider {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin: 1rem 0;
-  color: var(--text-light);
+  margin: 0.75rem 0;
+  color: var(--sepia);
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 
 .divider::before,
@@ -112,11 +138,10 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--border);
+  background: linear-gradient(90deg, transparent 0%, var(--parchment-edge) 50%, transparent 100%);
 }
 
 .create-room-section button,
 .join-room-section button {
   width: 100%;
 }
-
