@@ -5,15 +5,20 @@ const GameManager = require('./GameManager');
 
 const app = express();
 const server = http.createServer(app);
+// socket.io's cors origin option does not support wildcard strings like
+// 'https://*.vercel.app' — that was a silent misconfiguration. Use explicit
+// origins + RegExp patterns instead.
 const io = new Server(server, {
   cors: {
     origin: [
       'http://localhost:5173',
-      'https://*.vercel.app',
-      'https://pirate-bananagrams.vercel.app'
+      'http://localhost:4173',
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/,
+      /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/,
+      'https://pirate-bananagrams.vercel.app',
     ],
     methods: ['GET', 'POST'],
-    credentials: true
+    credentials: true,
   },
 });
 

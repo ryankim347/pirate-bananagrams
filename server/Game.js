@@ -225,6 +225,17 @@ class Game {
       return { success: false, error: 'Tiles do not spell the new word' };
     }
 
+    // Snatching requires at least one new letter source: either one or more
+    // table tiles, or combining two or more existing words. A lone word
+    // re-arranged without any additional tiles is just an anagram, which is
+    // not a valid snatch per the Snatch rules.
+    if (normalizedOldWords.length < 2 && normalizedTableTiles.length === 0) {
+      return {
+        success: false,
+        error: 'Snatch must add at least one table tile or combine multiple words',
+      };
+    }
+
     // Check new word is not a variation of any old word
     for (const oldWord of normalizedOldWords) {
       if (this.areWordsSimilar(oldWord, normalizedNewWord)) {
@@ -337,32 +348,61 @@ class Game {
   }
 
   /**
-   * Check if two words are similar (one is a variation of the other)
+   * Check if two words are similar (one is a simple morphological variation
+   * of the other, e.g. plural, past tense, gerund, comparative).
+   *
+   * Note: This is a heuristic rather than a full morphological analyzer, so
+   * there will be edge cases. The goal is to block obvious variations like
+   * TONE/TONES/TONED while still allowing genuine snatches like TONE -> STONE
+   * or CAR -> CARD.
    * @param {string} word1
    * @param {string} word2
    * @returns {boolean}
    */
   areWordsSimilar(word1, word2) {
-    // Same word
     if (word1 === word2) return true;
 
-    // Common suffixes that make variations
-    const suffixes = ['S', 'ED', 'ING', 'ER', 'EST', 'LY', 'Y'];
-    
-    // Check if word1 is word2 + suffix
-    for (const suffix of suffixes) {
-      if (word1 === word2 + suffix || word2 === word1 + suffix) {
-        return true;
+    // Standard suffixes that form a variation when simply appended
+    const standardSuffixes = ['S', 'ES', 'ED', 'ING', 'ER', 'EST', 'LY', 'Y'];
+    for (const suffix of standardSuffixes) {
+      if (word1 === word2 + suffix || word2 === word1 + suffix) return true;
+    }
+
+    // Past tense for verbs ending in E just adds D (TONE -> TONED, USE -> USED).
+    if (word1.endsWith('E') && word2 === word1 + 'D') return true;
+    if (word2.endsWith('E') && word1 === word2 + 'D') return true;
+
+    // Silent-E drop: LOVE -> LOVING, TONE -> TONED (= TON + ED),
+    // NICE -> NICER, LATE -> LATEST, SHINE -> SHINY.
+    const eDropSuffixes = ['ING', 'ED', 'ER', 'EST', 'Y'];
+    if (word1.endsWith('E')) {
+      const stem = word1.slice(0, -1);
+      for (const suffix of eDropSuffixes) {
+        if (word2 === stem + suffix) return true;
+      }
+    }
+    if (word2.endsWith('E')) {
+      const stem = word2.slice(0, -1);
+      for (const suffix of eDropSuffixes) {
+        if (word1 === stem + suffix) return true;
       }
     }
 
-    // Check if one is the base of the other (e.g., TONE vs TONED)
-    const shorter = word1.length < word2.length ? word1 : word2;
-    const longer = word1.length < word2.length ? word2 : word1;
-    
-    if (longer.startsWith(shorter) && longer.length - shorter.length <= 3) {
-      // Likely a variation
-      return true;
+    // Y -> I change: PARTY -> PARTIES, HAPPY -> HAPPIER/HAPPIEST/HAPPILY.
+    const yChangeSuffixes = ['ES', 'ED', 'ER', 'EST'];
+    if (word1.length > 1 && word1.endsWith('Y')) {
+      const stem = word1.slice(0, -1) + 'I';
+      for (const suffix of yChangeSuffixes) {
+        if (word2 === stem + suffix) return true;
+      }
+      if (word2 === stem + 'LY') return true;
+    }
+    if (word2.length > 1 && word2.endsWith('Y')) {
+      const stem = word2.slice(0, -1) + 'I';
+      for (const suffix of yChangeSuffixes) {
+        if (word1 === stem + suffix) return true;
+      }
+      if (word1 === stem + 'LY') return true;
     }
 
     return false;
